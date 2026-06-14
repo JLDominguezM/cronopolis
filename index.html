@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cronópolis · Atlas de accesibilidad urbana de Monterrey</title>
+<title>Cronopolis · Urban access atlas for Monterrey</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,29 +33,29 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans)}
 
-  /* ---------- mapa ---------- */
+  /* ---------- map ---------- */
   #map{position:fixed;inset:0;background:var(--bg)}
-  /* tinte frío + viñeta sobre el mapa para unificarlo con la UI */
+  /* cool tint + vignette over the map to blend it with the UI */
   .map-cast{position:fixed;inset:0;pointer-events:none;z-index:1;
     background:
       radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(8,10,15,.55) 100%),
       linear-gradient(180deg, rgba(20,28,48,.18), rgba(8,10,15,.30));
     mix-blend-mode:multiply}
-  /* grano sutil */
+  /* subtle grain */
   .grain{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.045;mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
   .maplibregl-ctrl-attrib{font-family:var(--mono);font-size:9px;background:rgba(8,10,15,.7)!important}
   .maplibregl-ctrl-attrib a{color:var(--faint)}
 
-  /* ---------- HUD esquinas ---------- */
+  /* ---------- HUD corners ---------- */
   .hud{position:fixed;z-index:30;width:26px;height:26px;pointer-events:none;border:solid var(--line-strong);opacity:.6}
   .hud.tl{top:64px;left:316px;border-width:1px 0 0 1px}
   .hud.tr{top:64px;right:14px;border-width:1px 1px 0 0}
   .hud.bl{bottom:14px;left:316px;border-width:0 0 1px 1px}
   .hud.br{bottom:14px;right:14px;border-width:0 1px 1px 0}
 
-  /* ---------- barra superior ---------- */
+  /* ---------- top bar ---------- */
   .topbar{position:fixed;top:0;left:0;right:0;height:52px;z-index:20;display:flex;align-items:center;
     gap:18px;padding:0 16px;background:var(--panel);backdrop-filter:blur(14px) saturate(1.3);
     border-bottom:1px solid var(--line)}
@@ -80,7 +80,7 @@
     color:var(--faint);display:flex;align-items:center;gap:9px;margin-bottom:13px}
   .sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
 
-  /* modo */
+  /* mode */
   .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .mode{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:9px;padding:12px 6px 9px;
     display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:.16s;color:var(--dim)}
@@ -90,7 +90,7 @@
   .mode.on{background:var(--amber-soft);border-color:rgba(255,176,46,.55);color:var(--amber);
     box-shadow:inset 0 0 18px rgba(255,176,46,.07)}
 
-  /* slider tiempo */
+  /* time slider */
   .time-readout{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
   .time-readout .v{font-family:var(--mono);font-size:42px;font-weight:600;line-height:.9;color:var(--text);
     font-variant-numeric:tabular-nums}
@@ -104,7 +104,7 @@
   .ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--faint);
     margin-top:8px;letter-spacing:.05em}
 
-  /* origen */
+  /* origin */
   .origin{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:9px;padding:13px 14px}
   .origin .name{font-size:13px;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:8px}
   .origin .name .pin{width:7px;height:7px;border-radius:50%;background:var(--amber);
@@ -120,7 +120,7 @@
     border-top:1px solid var(--line);padding-top:14px}
   .foot b{color:var(--dim);font-weight:500}
 
-  /* ---------- leyenda ---------- */
+  /* ---------- legend ---------- */
   .legend{position:fixed;top:66px;right:14px;z-index:15;width:178px;background:var(--panel);
     backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);border-radius:11px;padding:14px}
   .legend .sec-label{margin-bottom:12px}
@@ -130,7 +130,7 @@
   .legend-row .t{color:var(--dim);letter-spacing:.04em}
   .legend-row .t b{color:var(--text);font-weight:500}
 
-  /* ---------- telemetría ---------- */
+  /* ---------- telemetry ---------- */
   .telemetry{position:fixed;bottom:14px;right:14px;z-index:15;width:288px;background:var(--panel);
     backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--line);border-radius:12px;
     padding:16px 18px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -147,7 +147,7 @@
   .metric.wide{grid-column:1/-1}
   .metric.hero .val{font-size:30px;color:var(--amber);text-shadow:0 0 22px rgba(255,176,46,.35)}
 
-  /* ---------- marcador origen ---------- */
+  /* ---------- origin marker ---------- */
   .origin-marker{width:30px;height:30px;position:relative}
   .origin-marker .ring{position:absolute;inset:0;border:1.5px solid var(--amber);border-radius:50%;
     animation:radar 2.6s ease-out infinite}
@@ -159,7 +159,7 @@
   .origin-marker .cross::after{height:30px;width:1px;transform:translate(-50%,-50%)}
   @keyframes radar{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1);opacity:0}}
 
-  /* entrada escalonada */
+  /* staggered entrance */
   .reveal{opacity:0;transform:translateY(8px);animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards}
   @keyframes rise{to{opacity:1;transform:none}}
   .d1{animation-delay:.05s}.d2{animation-delay:.13s}.d3{animation-delay:.21s}.d4{animation-delay:.29s}
@@ -190,11 +190,11 @@
       <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/>
       <circle cx="12" cy="12" r="6" opacity=".7"/><circle cx="12" cy="12" r="10" opacity=".35"/>
     </svg>
-    <h1>CRONÓPOLIS</h1>
-    <span class="sub">Atlas de accesibilidad · Monterrey</span>
+    <h1>CRONOPOLIS</h1>
+    <span class="sub">Urban access atlas · Monterrey</span>
   </div>
   <div class="spacer"></div>
-  <div class="stat-chip"><span class="dot"></span>SISTEMA <b>EN LÍNEA</b></div>
+  <div class="stat-chip"><span class="dot"></span>SYSTEM <b>ONLINE</b></div>
   <div class="stat-chip">LAT <b id="tb-lat">25.6515</b> · LNG <b id="tb-lng">-100.2895</b></div>
   <div class="stat-chip" id="tb-clock">--:--:--</div>
 </header>
@@ -202,66 +202,66 @@
 <!-- SIDEBAR -->
 <aside class="sidebar">
   <div class="reveal d1">
-    <div class="sec-label">Modo de traslado</div>
+    <div class="sec-label">Travel mode</div>
     <div class="modes" id="modes"></div>
   </div>
 
   <div class="reveal d2">
-    <div class="sec-label">Tiempo de viaje</div>
+    <div class="sec-label">Travel time</div>
     <div class="time-readout"><span class="v" id="time-val">15</span><span class="u">MIN</span></div>
     <input type="range" id="time" min="5" max="45" step="5" value="15">
     <div class="ticks"><span>5</span><span>15</span><span>25</span><span>35</span><span>45</span></div>
   </div>
 
   <div class="reveal d3">
-    <div class="sec-label">Punto de origen</div>
+    <div class="sec-label">Origin point</div>
     <div class="origin">
-      <div class="name"><span class="pin"></span><span id="o-name">ITESM — Campus Monterrey</span></div>
+      <div class="name"><span class="pin"></span><span id="o-name">Tec de Monterrey Campus</span></div>
       <div class="coords"><span>LAT <span id="o-lat">25.6515</span></span><span>LNG <span id="o-lng">-100.2895</span></span></div>
-      <div class="hint">Haz <kbd>clic</kbd> en cualquier punto del mapa para reubicar el origen y recalcular el alcance.</div>
+      <div class="hint"><kbd>Click</kbd> anywhere on the map to relocate the origin and recompute the reach.</div>
     </div>
   </div>
 
   <div class="grow"></div>
   <div class="foot reveal d4">
-    <b>FUENTE</b> · OpenStreetMap · CARTO<br>
-    <b>MODELO</b> · isócronas por red vial · v0.1<br>
-    Estimaciones de demostración. La v1 integra<br>routing real (OpenRouteService) + censo INEGI.
+    <b>SOURCE</b> · OpenStreetMap · CARTO<br>
+    <b>MODEL</b> · street-network isochrones · v0.1<br>
+    Demo estimates. v1 will add real routing<br>(OpenRouteService) and INEGI census data.
   </div>
 </aside>
 
 <!-- LEYENDA -->
 <div class="legend reveal d3">
-  <div class="sec-label">Bandas de alcance</div>
+  <div class="sec-label">Reach bands</div>
   <div id="legend-rows"></div>
 </div>
 
 <!-- TELEMETRÍA -->
 <section class="telemetry reveal d4">
   <div class="head">
-    <div class="sec-label">Lectura</div>
+    <div class="sec-label">Readout</div>
     <span class="badge" id="data-badge">DEMO</span>
   </div>
   <div class="metrics">
     <div class="metric hero wide">
-      <div class="k">Población alcanzada <span style="color:var(--faint)">~est.</span></div>
+      <div class="k">Population reached <span style="color:var(--faint)">~est.</span></div>
       <div class="val" id="m-pop">0</div>
     </div>
     <div class="metric">
-      <div class="k">Área cubierta</div>
+      <div class="k">Area covered</div>
       <div class="val" id="m-area">0<small>km²</small></div>
     </div>
     <div class="metric">
-      <div class="k">Radio máx.</div>
+      <div class="k">Max radius</div>
       <div class="val" id="m-radius">0<small>m</small></div>
     </div>
     <div class="metric">
-      <div class="k">Bandas</div>
+      <div class="k">Bands</div>
       <div class="val" id="m-bands">0</div>
     </div>
     <div class="metric">
-      <div class="k">Modo</div>
-      <div class="val" id="m-mode" style="font-size:17px">A PIE</div>
+      <div class="k">Mode</div>
+      <div class="val" id="m-mode" style="font-size:17px">WALK</div>
     </div>
   </div>
 </section>
@@ -271,33 +271,33 @@
   <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
     <circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" opacity=".6"/><circle cx="12" cy="12" r="11" opacity=".3"/>
   </svg>
-  <div class="txt">Calibrando instrumento…</div>
+  <div class="txt">Calibrating instrument…</div>
 </div>
 
 <script>
 /* ════════════════════════════════════════════════════════════════
-   Cronópolis · prototipo v0.1
-   Estética: sala de control / instrumento cartográfico nocturno.
-   Datos: demo (aprox. por radio sobre red vial). Para datos REALES,
-   pega tu key gratis de OpenRouteService abajo y se activa solo.
+   Cronopolis · prototype v0.1
+   Aesthetic: control room / nocturnal cartographic instrument.
+   Data: demo (radius approximation over the street network). For REAL data,
+   add your free OpenRouteService key to config.local.js and it switches on.
    ════════════════════════════════════════════════════════════════ */
-const ORS_API_KEY = window.ORS_API_KEY || ''; // se define en config.local.js (no versionado)
+const ORS_API_KEY = window.ORS_API_KEY || ''; // defined in config.local.js (untracked)
 
-const MTY = { lng:-100.2895, lat:25.6515 };          // ITESM Monterrey
-const DENSITY = 4500;                                  // hab/km² (AMM, estimación demo)
-const CIRCUITY = 0.78;                                 // factor de sinuosidad de la red vial
+const MTY = { lng:-100.2895, lat:25.6515 };          // Tec de Monterrey
+const DENSITY = 4500;                                  // people/km² (Monterrey metro, demo estimate)
+const CIRCUITY = 0.78;                                 // street-network circuity factor
 
 const MODES = {
-  walk:{ label:'A pie',  speed:80,  profile:'foot-walking',   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="1.6"/><path d="M11 21l1.5-5L10 13l1-5 3 2 2.5 1M10 8l-2 3M12.5 16l1.5 5"/></svg>` },
-  bike:{ label:'Bici',   speed:250, profile:'cycling-regular',icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3.2"/><circle cx="18" cy="17" r="3.2"/><path d="M6 17l4-7h5l-3 7M9.5 7h2.5"/><circle cx="15" cy="5.5" r="1.2"/></svg>` },
-  bus:{  label:'Camión', speed:210, profile:'driving-car',    icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 11h16M8 4v7M16 4v7"/><circle cx="8" cy="20" r="1.3"/><circle cx="16" cy="20" r="1.3"/></svg>` },
+  walk:{ label:'Walk',  speed:80,  profile:'foot-walking',   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="1.6"/><path d="M11 21l1.5-5L10 13l1-5 3 2 2.5 1M10 8l-2 3M12.5 16l1.5 5"/></svg>` },
+  bike:{ label:'Bike',   speed:250, profile:'cycling-regular',icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3.2"/><circle cx="18" cy="17" r="3.2"/><path d="M6 17l4-7h5l-3 7M9.5 7h2.5"/><circle cx="15" cy="5.5" r="1.2"/></svg>` },
+  bus:{  label:'Bus', speed:210, profile:'driving-car',    icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 11h16M8 4v7M16 4v7"/><circle cx="8" cy="20" r="1.3"/><circle cx="16" cy="20" r="1.3"/></svg>` },
 };
-const RAMP = [[255,209,102],[255,140,66],[242,92,154],[124,92,255]]; // cerca→lejos: oro→naranja→magenta→índigo
+const RAMP = [[255,209,102],[255,140,66],[242,92,154],[124,92,255]]; // near->far: gold->orange->magenta->indigo
 
 let state = { mode:'walk', minutes:15, origin:{...MTY} };
 let map, originMarker;
 
-/* ---------- mapa ---------- */
+/* ---------- map ---------- */
 const style = {
   version:8,
   glyphs:'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
@@ -327,11 +327,11 @@ map.on('load', ()=>{
 map.on('click', e=>{
   state.origin = { lng:e.lngLat.lng, lat:e.lngLat.lat };
   originMarker.setLngLat([e.lngLat.lng, e.lngLat.lat]);
-  document.getElementById('o-name').textContent = 'Punto personalizado';
+  document.getElementById('o-name').textContent = 'Custom point';
   compute();
 });
 
-/* ---------- controles ---------- */
+/* ---------- controls ---------- */
 function buildModes(){
   const el = document.getElementById('modes'); el.innerHTML='';
   Object.entries(MODES).forEach(([k,m])=>{
@@ -347,7 +347,7 @@ timeEl.oninput=()=>{ state.minutes=+timeEl.value; document.getElementById('time-
   timeEl.style.setProperty('--pct',((timeEl.value-5)/40*100)+'%'); compute(); };
 timeEl.style.setProperty('--pct',((15-5)/40*100)+'%');
 
-/* ---------- cálculo de isócronas ---------- */
+/* ---------- isochrone computation ---------- */
 async function compute(){
   const m = MODES[state.mode];
   const bands = []; for(let t=5;t<=state.minutes;t+=5) bands.push(t);
@@ -363,18 +363,18 @@ async function compute(){
   syncCoords();
 }
 
-/* demo: blobs irregulares por radio (aprox. red vial) */
+/* demo: irregular radius blobs (street-network approximation) */
 function demoIso(bands, m){
   const max = bands[bands.length-1];
   return bands.slice().reverse().map(t=>{
-    const r = m.speed*t*CIRCUITY;                    // metros
+    const r = m.speed*t*CIRCUITY;                    // meters
     const col = ramp(t/max);
     const poly = blob(state.origin.lng, state.origin.lat, r, t);
     poly.properties = { color:col, op:0.13+0.10*(1-t/max), minutes:t, radius:r };
     return poly;
   });
 }
-/* ORS: isócronas reales por red vial */
+/* ORS: real street-network isochrones */
 async function orsIso(bands, m){
   const res = await fetch(`https://api.openrouteservice.org/v2/isochrones/${m.profile}`,{
     method:'POST', headers:{ 'Authorization':ORS_API_KEY, 'Content-Type':'application/json' },
@@ -399,15 +399,15 @@ function blob(lng, lat, radiusM, seed){
   return turf.polygon([pts]);
 }
 
-/* ---------- lectura / telemetría ---------- */
+/* ---------- readout / telemetry ---------- */
 function updateReadout(features, bands, m){
-  const outer = features[0];                         // banda más grande
+  const outer = features[0];                         // largest band
   const areaKm = turf.area(outer)/1e6;
   const pop = Math.round(areaKm*DENSITY);
   const radius = Math.round(outer.properties.radius);
-  countTo('m-pop', pop, v=>v.toLocaleString('es-MX'));
+  countTo('m-pop', pop, v=>v.toLocaleString('en-US'));
   countTo('m-area', +areaKm.toFixed(1), v=>v.toFixed(1)+'<small>km²</small>');
-  countTo('m-radius', radius, v=>v.toLocaleString('es-MX')+'<small>m</small>');
+  countTo('m-radius', radius, v=>v.toLocaleString('en-US')+'<small>m</small>');
   document.getElementById('m-bands').textContent = bands.length;
   document.getElementById('m-mode').textContent = m.label.toUpperCase();
   buildLegend(bands);
@@ -435,7 +435,7 @@ function syncCoords(){
   document.getElementById('tb-lng').textContent=o.lng.toFixed(4);
 }
 
-/* ---------- utilidades ---------- */
+/* ---------- utilities ---------- */
 function fc(f){ return { type:'FeatureCollection', features:f }; }
 function ramp(t){ t=Math.max(0,Math.min(1,t)); const x=t*(RAMP.length-1); const i=Math.min(Math.floor(x),RAMP.length-2);
   const f=x-i, a=RAMP[i], b=RAMP[i+1];
@@ -443,7 +443,7 @@ function ramp(t){ t=Math.max(0,Math.min(1,t)); const x=t*(RAMP.length-1); const 
 function makeMarker(){ const d=document.createElement('div'); d.className='origin-marker';
   d.innerHTML='<div class="ring"></div><div class="cross"></div><div class="core"></div>'; return d; }
 
-/* reloj */
+/* clock */
 function clock(){ const d=new Date();
   document.getElementById('tb-clock').textContent=
     [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':'); }

@@ -1,5 +1,5 @@
-// Plantilla de configuracion para Cronopolis.
-// 1. Copia este archivo como config.local.js
-// 2. Pega tu API key gratuita de OpenRouteService: https://openrouteservice.org/dev
-// Sin clave, la app corre en modo DEMO con isocronas aproximadas.
+// Configuration template for Cronopolis.
+// 1. Copy this file to config.local.js
+// 2. Paste your free OpenRouteService API key: https://openrouteservice.org/dev
+// Without a key, the app runs in DEMO mode with approximate isochrones.
 window.ORS_API_KEY = "";

@@ -1,51 +1,51 @@
-# Cronópolis
+# Cronopolis
 
-Atlas de accesibilidad urbana para el Área Metropolitana de Monterrey.
+Urban access atlas for the Monterrey metropolitan area.
 
-Cronópolis responde una pregunta simple que casi nadie puede contestar con datos en México: desde un punto cualquiera de la ciudad, ¿a dónde puedes llegar en 15, 30 o 45 minutos? Calcula isócronas (las zonas que alcanzas en un tiempo dado) sobre la red vial real y las dibuja como bandas de alcance, junto con el área cubierta, el radio y una estimación de población.
+Cronopolis answers a simple question that almost nobody can verify with data in Mexico: from any point in the city, how far can you get in 15, 30 or 45 minutes? It computes isochrones (the areas reachable within a given time) over the real street network and draws them as reach bands, along with the area covered, the radius and a population estimate.
 
-La intención es mostrar de forma visual qué tan conectada o aislada está cada colonia, un problema que la planeación urbana de Monterrey rara vez pone sobre la mesa.
+The goal is to show, visually, how connected or isolated each neighborhood is, something that urban planning in Monterrey rarely puts on the table.
 
-![Vista de Cronópolis](docs/preview.png)
+![Cronopolis screenshot](docs/preview.png)
 
-## Cómo correrlo
+## Running it
 
-No necesita instalación ni servidor. Abre `index.html` en el navegador.
+No install and no server. Open `index.html` in a browser.
 
-Por defecto corre en modo demostración, con isócronas aproximadas por radio. Para usar datos reales de la red vial:
+By default it runs in demo mode, with isochrones approximated by radius. To use real street-network data:
 
-1. Crea una cuenta gratis en https://openrouteservice.org/dev y copia tu API key.
-2. Copia `config.example.js` a `config.local.js`.
-3. Pega tu key dentro de `config.local.js`.
-4. Recarga la página. El indicador cambia de DEMO a ORS REAL.
+1. Create a free account at https://openrouteservice.org/dev and copy your API key.
+2. Copy `config.example.js` to `config.local.js`.
+3. Paste your key into `config.local.js`.
+4. Reload the page. The badge switches from DEMO to ORS REAL.
 
-`config.local.js` está en `.gitignore`, así que tu clave nunca se sube al repositorio.
+`config.local.js` is in `.gitignore`, so your key never reaches the repository.
 
-## Cómo se usa
+## How to use it
 
-Haz clic en cualquier punto del mapa para fijar el origen. Ajusta el tiempo de viaje y el modo (a pie, bici o camión) desde el panel izquierdo. El panel de lectura muestra el área, la población estimada y el radio de alcance.
+Click anywhere on the map to set the origin. Adjust the travel time and mode (walk, bike or bus) from the left panel. The readout panel shows the area, the estimated population and the reach radius.
 
 ## Stack
 
-- MapLibre GL para el mapa, con tiles de CARTO sobre OpenStreetMap.
-- OpenRouteService para el cálculo de isócronas reales.
-- Turf.js para la geometría (área, distancias).
-- HTML, CSS y JavaScript puro, sin framework ni paso de build.
+- MapLibre GL for the map, with CARTO tiles over OpenStreetMap.
+- OpenRouteService for real isochrone computation.
+- Turf.js for geometry (area, distances).
+- Plain HTML, CSS and JavaScript, with no framework and no build step.
 
-## Estado
+## Status
 
-Versión 0.1, prototipo. La estimación de población usa una densidad promedio del área metropolitana, así que es solo orientativa.
+Version 0.1, a prototype. The population estimate uses an average metro-area density, so it is only indicative.
 
-Siguientes pasos:
+Next steps:
 
-- Población real por AGEB con datos del censo de INEGI.
-- Comparar accesibilidad entre colonias para visualizar la desigualdad de acceso.
-- Capa de transporte público con rutas y horarios.
+- Real population by census block (AGEB) using INEGI data.
+- Compare accessibility across neighborhoods to visualize access inequality.
+- Public transit layer with routes and schedules.
 
-## Autor
+## Author
 
 José Luis Domínguez Morales
 
-## Licencia
+## License
 
-MIT. Ver el archivo `LICENSE`.
+MIT. See the `LICENSE` file.
