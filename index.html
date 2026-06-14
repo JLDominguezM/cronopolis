@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronópolis · Atlas de accesibilidad urbana de Monterrey</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@turf/turf@7/turf.min.js"></script>
+<script src="config.local.js"></script>
+
+<style>
+  :root{
+    --bg:#080A0F;
+    --panel:rgba(13,16,23,.74);
+    --panel-solid:#0D1017;
+    --line:rgba(255,255,255,.08);
+    --line-strong:rgba(255,255,255,.16);
+    --text:#E8EBF2;
+    --dim:#8B93A3;
+    --faint:#525a69;
+    --amber:#FFB02E;
+    --amber-soft:rgba(255,176,46,.14);
+    --teal:#2DD4BF;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --sans:'Archivo',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans)}
+
+  /* ---------- mapa ---------- */
+  #map{position:fixed;inset:0;background:var(--bg)}
+  /* tinte frío + viñeta sobre el mapa para unificarlo con la UI */
+  .map-cast{position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:
+      radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(8,10,15,.55) 100%),
+      linear-gradient(180deg, rgba(20,28,48,.18), rgba(8,10,15,.30));
+    mix-blend-mode:multiply}
+  /* grano sutil */
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.045;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  .maplibregl-ctrl-attrib{font-family:var(--mono);font-size:9px;background:rgba(8,10,15,.7)!important}
+  .maplibregl-ctrl-attrib a{color:var(--faint)}
+
+  /* ---------- HUD esquinas ---------- */
+  .hud{position:fixed;z-index:30;width:26px;height:26px;pointer-events:none;border:solid var(--line-strong);opacity:.6}
+  .hud.tl{top:64px;left:316px;border-width:1px 0 0 1px}
+  .hud.tr{top:64px;right:14px;border-width:1px 1px 0 0}
+  .hud.bl{bottom:14px;left:316px;border-width:0 0 1px 1px}
+  .hud.br{bottom:14px;right:14px;border-width:0 1px 1px 0}
+
+  /* ---------- barra superior ---------- */
+  .topbar{position:fixed;top:0;left:0;right:0;height:52px;z-index:20;display:flex;align-items:center;
+    gap:18px;padding:0 16px;background:var(--panel);backdrop-filter:blur(14px) saturate(1.3);
+    border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand .mark{width:26px;height:26px;color:var(--amber);filter:drop-shadow(0 0 7px rgba(255,176,46,.55))}
+  .brand h1{font-size:16px;font-weight:800;letter-spacing:.28em;padding-left:.28em}
+  .brand .sub{font-family:var(--mono);font-size:9.5px;color:var(--dim);letter-spacing:.18em;
+    text-transform:uppercase;border-left:1px solid var(--line-strong);padding-left:14px;margin-left:4px}
+  .topbar .spacer{flex:1}
+  .stat-chip{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.08em;display:flex;
+    align-items:center;gap:7px}
+  .stat-chip b{color:var(--text);font-weight:500}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);
+    animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* ---------- sidebar ---------- */
+  .sidebar{position:fixed;top:52px;left:0;bottom:0;width:302px;z-index:15;display:flex;flex-direction:column;
+    background:var(--panel);backdrop-filter:blur(16px) saturate(1.3);border-right:1px solid var(--line);
+    padding:20px 18px;gap:22px;overflow-y:auto}
+  .sec-label{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--faint);display:flex;align-items:center;gap:9px;margin-bottom:13px}
+  .sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* modo */
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .mode{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:9px;padding:12px 6px 9px;
+    display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:.16s;color:var(--dim)}
+  .mode svg{width:22px;height:22px}
+  .mode span{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
+  .mode:hover{border-color:var(--line-strong);color:var(--text)}
+  .mode.on{background:var(--amber-soft);border-color:rgba(255,176,46,.55);color:var(--amber);
+    box-shadow:inset 0 0 18px rgba(255,176,46,.07)}
+
+  /* slider tiempo */
+  .time-readout{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+  .time-readout .v{font-family:var(--mono);font-size:42px;font-weight:600;line-height:.9;color:var(--text);
+    font-variant-numeric:tabular-nums}
+  .time-readout .u{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.1em}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+    background:linear-gradient(90deg,var(--amber) var(--pct,40%),rgba(255,255,255,.12) var(--pct,40%));cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:var(--amber);border:2px solid #0a0c10;box-shadow:0 0 10px rgba(255,176,46,.7);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--amber);
+    border:2px solid #0a0c10;box-shadow:0 0 10px rgba(255,176,46,.7);cursor:pointer}
+  .ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--faint);
+    margin-top:8px;letter-spacing:.05em}
+
+  /* origen */
+  .origin{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:9px;padding:13px 14px}
+  .origin .name{font-size:13px;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:8px}
+  .origin .name .pin{width:7px;height:7px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 9px var(--amber)}
+  .origin .coords{font-family:var(--mono);font-size:11px;color:var(--dim);display:flex;
+    justify-content:space-between;letter-spacing:.03em}
+  .hint{font-family:var(--mono);font-size:10px;color:var(--faint);line-height:1.6;margin-top:11px}
+  .hint kbd{background:rgba(255,255,255,.06);border:1px solid var(--line-strong);border-radius:4px;
+    padding:1px 5px;color:var(--dim);font-family:var(--mono)}
+
+  .grow{flex:1}
+  .foot{font-family:var(--mono);font-size:9.5px;color:var(--faint);line-height:1.7;letter-spacing:.04em;
+    border-top:1px solid var(--line);padding-top:14px}
+  .foot b{color:var(--dim);font-weight:500}
+
+  /* ---------- leyenda ---------- */
+  .legend{position:fixed;top:66px;right:14px;z-index:15;width:178px;background:var(--panel);
+    backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);border-radius:11px;padding:14px}
+  .legend .sec-label{margin-bottom:12px}
+  .legend-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-family:var(--mono);font-size:11px}
+  .legend-row:last-child{margin-bottom:0}
+  .legend-row .sw{width:22px;height:10px;border-radius:2px;flex-shrink:0}
+  .legend-row .t{color:var(--dim);letter-spacing:.04em}
+  .legend-row .t b{color:var(--text);font-weight:500}
+
+  /* ---------- telemetría ---------- */
+  .telemetry{position:fixed;bottom:14px;right:14px;z-index:15;width:288px;background:var(--panel);
+    backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  .telemetry .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .telemetry .head .sec-label{margin-bottom:0}
+  .badge{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--amber);
+    border:1px solid rgba(255,176,46,.4);border-radius:4px;padding:2px 6px;background:var(--amber-soft)}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:15px 18px}
+  .metric .k{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:5px}
+  .metric .val{font-family:var(--mono);font-weight:600;font-size:23px;color:var(--text);line-height:1;
+    font-variant-numeric:tabular-nums}
+  .metric .val small{font-size:11px;color:var(--dim);font-weight:400;margin-left:3px}
+  .metric.wide{grid-column:1/-1}
+  .metric.hero .val{font-size:30px;color:var(--amber);text-shadow:0 0 22px rgba(255,176,46,.35)}
+
+  /* ---------- marcador origen ---------- */
+  .origin-marker{width:30px;height:30px;position:relative}
+  .origin-marker .ring{position:absolute;inset:0;border:1.5px solid var(--amber);border-radius:50%;
+    animation:radar 2.6s ease-out infinite}
+  .origin-marker .core{position:absolute;top:50%;left:50%;width:9px;height:9px;transform:translate(-50%,-50%);
+    background:var(--amber);border-radius:50%;box-shadow:0 0 12px var(--amber),0 0 4px #fff}
+  .origin-marker .cross::before,.origin-marker .cross::after{content:"";position:absolute;top:50%;left:50%;
+    background:rgba(255,176,46,.6)}
+  .origin-marker .cross::before{width:30px;height:1px;transform:translate(-50%,-50%)}
+  .origin-marker .cross::after{height:30px;width:1px;transform:translate(-50%,-50%)}
+  @keyframes radar{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1);opacity:0}}
+
+  /* entrada escalonada */
+  .reveal{opacity:0;transform:translateY(8px);animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .d1{animation-delay:.05s}.d2{animation-delay:.13s}.d3{animation-delay:.21s}.d4{animation-delay:.29s}
+
+  /* loader */
+  #loader{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:18px;transition:opacity .5s;font-family:var(--mono)}
+  #loader.gone{opacity:0;pointer-events:none}
+  #loader .mark{width:46px;height:46px;color:var(--amber);animation:spin 2.4s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #loader .txt{font-size:10.5px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
+
+  @media(max-width:820px){.legend{display:none}.sidebar{width:260px}.hud.tl,.hud.bl{left:274px}}
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+<div class="map-cast"></div>
+<div class="grain"></div>
+
+<div class="hud tl"></div><div class="hud tr"></div><div class="hud bl"></div><div class="hud br"></div>
+
+<!-- BARRA SUPERIOR -->
+<header class="topbar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/>
+      <circle cx="12" cy="12" r="6" opacity=".7"/><circle cx="12" cy="12" r="10" opacity=".35"/>
+    </svg>
+    <h1>CRONÓPOLIS</h1>
+    <span class="sub">Atlas de accesibilidad · Monterrey</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="stat-chip"><span class="dot"></span>SISTEMA <b>EN LÍNEA</b></div>
+  <div class="stat-chip">LAT <b id="tb-lat">25.6515</b> · LNG <b id="tb-lng">-100.2895</b></div>
+  <div class="stat-chip" id="tb-clock">--:--:--</div>
+</header>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="reveal d1">
+    <div class="sec-label">Modo de traslado</div>
+    <div class="modes" id="modes"></div>
+  </div>
+
+  <div class="reveal d2">
+    <div class="sec-label">Tiempo de viaje</div>
+    <div class="time-readout"><span class="v" id="time-val">15</span><span class="u">MIN</span></div>
+    <input type="range" id="time" min="5" max="45" step="5" value="15">
+    <div class="ticks"><span>5</span><span>15</span><span>25</span><span>35</span><span>45</span></div>
+  </div>
+
+  <div class="reveal d3">
+    <div class="sec-label">Punto de origen</div>
+    <div class="origin">
+      <div class="name"><span class="pin"></span><span id="o-name">ITESM — Campus Monterrey</span></div>
+      <div class="coords"><span>LAT <span id="o-lat">25.6515</span></span><span>LNG <span id="o-lng">-100.2895</span></span></div>
+      <div class="hint">Haz <kbd>clic</kbd> en cualquier punto del mapa para reubicar el origen y recalcular el alcance.</div>
+    </div>
+  </div>
+
+  <div class="grow"></div>
+  <div class="foot reveal d4">
+    <b>FUENTE</b> · OpenStreetMap · CARTO<br>
+    <b>MODELO</b> · isócronas por red vial · v0.1<br>
+    Estimaciones de demostración. La v1 integra<br>routing real (OpenRouteService) + censo INEGI.
+  </div>
+</aside>
+
+<!-- LEYENDA -->
+<div class="legend reveal d3">
+  <div class="sec-label">Bandas de alcance</div>
+  <div id="legend-rows"></div>
+</div>
+
+<!-- TELEMETRÍA -->
+<section class="telemetry reveal d4">
+  <div class="head">
+    <div class="sec-label">Lectura</div>
+    <span class="badge" id="data-badge">DEMO</span>
+  </div>
+  <div class="metrics">
+    <div class="metric hero wide">
+      <div class="k">Población alcanzada <span style="color:var(--faint)">~est.</span></div>
+      <div class="val" id="m-pop">0</div>
+    </div>
+    <div class="metric">
+      <div class="k">Área cubierta</div>
+      <div class="val" id="m-area">0<small>km²</small></div>
+    </div>
+    <div class="metric">
+      <div class="k">Radio máx.</div>
+      <div class="val" id="m-radius">0<small>m</small></div>
+    </div>
+    <div class="metric">
+      <div class="k">Bandas</div>
+      <div class="val" id="m-bands">0</div>
+    </div>
+    <div class="metric">
+      <div class="k">Modo</div>
+      <div class="val" id="m-mode" style="font-size:17px">A PIE</div>
+    </div>
+  </div>
+</section>
+
+<!-- LOADER -->
+<div id="loader">
+  <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+    <circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" opacity=".6"/><circle cx="12" cy="12" r="11" opacity=".3"/>
+  </svg>
+  <div class="txt">Calibrando instrumento…</div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   Cronópolis · prototipo v0.1
+   Estética: sala de control / instrumento cartográfico nocturno.
+   Datos: demo (aprox. por radio sobre red vial). Para datos REALES,
+   pega tu key gratis de OpenRouteService abajo y se activa solo.
+   ════════════════════════════════════════════════════════════════ */
+const ORS_API_KEY = window.ORS_API_KEY || ''; // se define en config.local.js (no versionado)
+
+const MTY = { lng:-100.2895, lat:25.6515 };          // ITESM Monterrey
+const DENSITY = 4500;                                  // hab/km² (AMM, estimación demo)
+const CIRCUITY = 0.78;                                 // factor de sinuosidad de la red vial
+
+const MODES = {
+  walk:{ label:'A pie',  speed:80,  profile:'foot-walking',   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="1.6"/><path d="M11 21l1.5-5L10 13l1-5 3 2 2.5 1M10 8l-2 3M12.5 16l1.5 5"/></svg>` },
+  bike:{ label:'Bici',   speed:250, profile:'cycling-regular',icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3.2"/><circle cx="18" cy="17" r="3.2"/><path d="M6 17l4-7h5l-3 7M9.5 7h2.5"/><circle cx="15" cy="5.5" r="1.2"/></svg>` },
+  bus:{  label:'Camión', speed:210, profile:'driving-car',    icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 11h16M8 4v7M16 4v7"/><circle cx="8" cy="20" r="1.3"/><circle cx="16" cy="20" r="1.3"/></svg>` },
+};
+const RAMP = [[255,209,102],[255,140,66],[242,92,154],[124,92,255]]; // cerca→lejos: oro→naranja→magenta→índigo
+
+let state = { mode:'walk', minutes:15, origin:{...MTY} };
+let map, originMarker;
+
+/* ---------- mapa ---------- */
+const style = {
+  version:8,
+  glyphs:'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
+  sources:{ carto:{ type:'raster', tileSize:256,
+    tiles:['a','b','c','d'].map(s=>`https://${s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png`),
+    attribution:'© OpenStreetMap · © CARTO' } },
+  layers:[{ id:'carto', type:'raster', source:'carto' }]
+};
+
+map = new maplibregl.Map({ container:'map', style, center:[MTY.lng,MTY.lat], zoom:12.4, attributionControl:{compact:true} });
+
+map.on('load', ()=>{
+  map.addSource('iso',{ type:'geojson', data:fc([]) });
+  map.addLayer({ id:'iso-fill', type:'fill', source:'iso',
+    paint:{ 'fill-color':['get','color'], 'fill-opacity':['get','op'] } });
+  map.addLayer({ id:'iso-glow', type:'line', source:'iso',
+    paint:{ 'line-color':['get','color'], 'line-width':6, 'line-blur':9, 'line-opacity':.35 } });
+  map.addLayer({ id:'iso-line', type:'line', source:'iso',
+    paint:{ 'line-color':['get','color'], 'line-width':1.4, 'line-opacity':.9 } });
+
+  originMarker = new maplibregl.Marker({ element:makeMarker() }).setLngLat([MTY.lng,MTY.lat]).addTo(map);
+  buildModes(); buildLegend();
+  compute();
+  setTimeout(()=>document.getElementById('loader').classList.add('gone'),500);
+});
+
+map.on('click', e=>{
+  state.origin = { lng:e.lngLat.lng, lat:e.lngLat.lat };
+  originMarker.setLngLat([e.lngLat.lng, e.lngLat.lat]);
+  document.getElementById('o-name').textContent = 'Punto personalizado';
+  compute();
+});
+
+/* ---------- controles ---------- */
+function buildModes(){
+  const el = document.getElementById('modes'); el.innerHTML='';
+  Object.entries(MODES).forEach(([k,m])=>{
+    const b=document.createElement('button');
+    b.className='mode'+(k===state.mode?' on':''); b.innerHTML=m.icon+`<span>${m.label}</span>`;
+    b.onclick=()=>{ state.mode=k; document.querySelectorAll('.mode').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); compute(); };
+    el.appendChild(b);
+  });
+}
+const timeEl=document.getElementById('time');
+timeEl.oninput=()=>{ state.minutes=+timeEl.value; document.getElementById('time-val').textContent=timeEl.value;
+  timeEl.style.setProperty('--pct',((timeEl.value-5)/40*100)+'%'); compute(); };
+timeEl.style.setProperty('--pct',((15-5)/40*100)+'%');
+
+/* ---------- cálculo de isócronas ---------- */
+async function compute(){
+  const m = MODES[state.mode];
+  const bands = []; for(let t=5;t<=state.minutes;t+=5) bands.push(t);
+  if(bands[bands.length-1]!==state.minutes) bands.push(state.minutes);
+
+  let features;
+  if(ORS_API_KEY){ try{ features = await orsIso(bands,m); document.getElementById('data-badge').textContent='ORS · REAL'; }
+                   catch(err){ features = demoIso(bands,m); document.getElementById('data-badge').textContent='DEMO'; } }
+  else { features = demoIso(bands,m); }
+
+  map.getSource('iso').setData(fc(features));
+  updateReadout(features, bands, m);
+  syncCoords();
+}
+
+/* demo: blobs irregulares por radio (aprox. red vial) */
+function demoIso(bands, m){
+  const max = bands[bands.length-1];
+  return bands.slice().reverse().map(t=>{
+    const r = m.speed*t*CIRCUITY;                    // metros
+    const col = ramp(t/max);
+    const poly = blob(state.origin.lng, state.origin.lat, r, t);
+    poly.properties = { color:col, op:0.13+0.10*(1-t/max), minutes:t, radius:r };
+    return poly;
+  });
+}
+/* ORS: isócronas reales por red vial */
+async function orsIso(bands, m){
+  const res = await fetch(`https://api.openrouteservice.org/v2/isochrones/${m.profile}`,{
+    method:'POST', headers:{ 'Authorization':ORS_API_KEY, 'Content-Type':'application/json' },
+    body:JSON.stringify({ locations:[[state.origin.lng,state.origin.lat]], range:bands.map(b=>b*60), range_type:'time' })
+  });
+  if(!res.ok) throw new Error('ORS '+res.status);
+  const gj = await res.json(); const max = bands[bands.length-1];
+  return gj.features.sort((a,b)=>b.properties.value-a.properties.value).map(f=>{
+    const t=f.properties.value/60; f.properties={ color:ramp(t/max), op:0.13+0.10*(1-t/max), minutes:t,
+      radius:Math.sqrt(turf.area(f)/Math.PI) }; return f;
+  });
+}
+
+function blob(lng, lat, radiusM, seed){
+  const N=72, pts=[];
+  for(let i=0;i<=N;i++){
+    const a=(i/N)*Math.PI*2;
+    const n=0.82+0.18*Math.abs(Math.sin(a*3+seed)*Math.cos(a*2-seed*1.3));
+    const p=turf.destination([lng,lat],(radiusM*n)/1000,a*180/Math.PI,{units:'kilometers'});
+    pts.push(p.geometry.coordinates);
+  }
+  return turf.polygon([pts]);
+}
+
+/* ---------- lectura / telemetría ---------- */
+function updateReadout(features, bands, m){
+  const outer = features[0];                         // banda más grande
+  const areaKm = turf.area(outer)/1e6;
+  const pop = Math.round(areaKm*DENSITY);
+  const radius = Math.round(outer.properties.radius);
+  countTo('m-pop', pop, v=>v.toLocaleString('es-MX'));
+  countTo('m-area', +areaKm.toFixed(1), v=>v.toFixed(1)+'<small>km²</small>');
+  countTo('m-radius', radius, v=>v.toLocaleString('es-MX')+'<small>m</small>');
+  document.getElementById('m-bands').textContent = bands.length;
+  document.getElementById('m-mode').textContent = m.label.toUpperCase();
+  buildLegend(bands);
+}
+function buildLegend(bands){
+  bands = bands || [5,10,15];
+  const max = bands[bands.length-1];
+  document.getElementById('legend-rows').innerHTML = bands.slice().reverse().map(t=>{
+    const c=ramp(t/max);
+    return `<div class="legend-row"><span class="sw" style="background:linear-gradient(90deg,${c},${c}88)"></span>
+      <span class="t"><b>${t}</b> min</span></div>`;
+  }).join('');
+}
+function countTo(id, target, fmt){
+  const el=document.getElementById(id); const from=+(el.dataset.v||0); const t0=performance.now();
+  function step(now){ const k=Math.min((now-t0)/550,1); const e=1-Math.pow(1-k,3);
+    const v=from+(target-from)*e; el.innerHTML=fmt(v); if(k<1)requestAnimationFrame(step); else el.dataset.v=target; }
+  requestAnimationFrame(step);
+}
+function syncCoords(){
+  const o=state.origin;
+  document.getElementById('o-lat').textContent=o.lat.toFixed(4);
+  document.getElementById('o-lng').textContent=o.lng.toFixed(4);
+  document.getElementById('tb-lat').textContent=o.lat.toFixed(4);
+  document.getElementById('tb-lng').textContent=o.lng.toFixed(4);
+}
+
+/* ---------- utilidades ---------- */
+function fc(f){ return { type:'FeatureCollection', features:f }; }
+function ramp(t){ t=Math.max(0,Math.min(1,t)); const x=t*(RAMP.length-1); const i=Math.min(Math.floor(x),RAMP.length-2);
+  const f=x-i, a=RAMP[i], b=RAMP[i+1];
+  return `rgb(${Math.round(a[0]+(b[0]-a[0])*f)},${Math.round(a[1]+(b[1]-a[1])*f)},${Math.round(a[2]+(b[2]-a[2])*f)})`; }
+function makeMarker(){ const d=document.createElement('div'); d.className='origin-marker';
+  d.innerHTML='<div class="ring"></div><div class="cross"></div><div class="core"></div>'; return d; }
+
+/* reloj */
+function clock(){ const d=new Date();
+  document.getElementById('tb-clock').textContent=
+    [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':'); }
+clock(); setInterval(clock,1000);
+</script>
+</body>
+</html>

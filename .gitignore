@@ -1,0 +1,10 @@
+# Configuracion local con la API key (no subir)
+config.local.js
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Logs y dependencias
+*.log
+node_modules/
